@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Okuma Odası</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2733;--mute:#64727f;--line:#d7dde3;--acc:#0f6b6b;--accink:#fff;--sans:'Public Sans',system-ui,sans-serif;--serif:'Literata',Georgia,serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171c;--panel:#1a2229;--ink:#e4e9ed;--mute:#8c99a5;--line:#2b363f;--acc:#4fb8b0;--accink:#08201e}}
+:root[data-theme="dark"]{--bg:#11171c;--panel:#1a2229;--ink:#e4e9ed;--mute:#8c99a5;--line:#2b363f;--acc:#4fb8b0;--accink:#08201e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh;align-items:start}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+h1{font:600 22px var(--serif);margin:0}
+.sub{color:var(--mute);font-size:13px;margin:2px 0 0}
+.imp{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:8px}
+.imp label{font-size:12px;color:var(--mute)}
+.cats{display:grid;gap:2px}
+.cat{display:flex;align-items:center;gap:4px;border-radius:6px}
+.cat.on{background:var(--bg)}
+.cat .n{flex:1;min-width:0;gap:8px;text-align:left;border:0;background:none;padding:7px 8px;display:flex;justify-content:space-between}.cat .n b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat.on .n{font-weight:600;color:var(--acc)}
+.cat .n span{color:var(--mute);font-weight:400}
+.cat .i{border:0;background:none;padding:4px 6px;color:var(--mute);font-size:13px}
+.addc{display:flex;gap:6px}.addc input{flex:1;min-width:0}
+main{padding:20px 24px 60px;min-width:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.bar input{flex:1;min-width:180px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 190px}.more{grid-column:1/-1;justify-self:center}
+.card h3{margin:0;font:600 16px/1.3 var(--serif);cursor:pointer;word-break:break-word}.card h3:hover{color:var(--acc)}
+.meta{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.pr{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.pr i{display:block;height:100%;background:var(--acc)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.acts button,.acts select{padding:4px 8px;font-size:13px}.acts select{max-width:130px}
+.empty{padding:50px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:8px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;margin-right:6px}
+#drop{position:fixed;inset:0;background:color-mix(in srgb,var(--acc) 18%,transparent);border:3px dashed var(--acc);z-index:40;display:grid;place-items:center;font:600 22px var(--serif);pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:60;max-width:90vw;font-size:14px}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50}
+#md div{background:var(--panel);border-radius:10px;padding:18px;width:min(380px,92vw);display:grid;gap:12px}
+#md p{margin:0;font-weight:600}#md .r{display:flex;gap:8px;justify-content:flex-end}
+#rd{--rbg:var(--panel);--rink:var(--ink);position:fixed;inset:0;background:var(--rbg);color:var(--rink);display:flex;flex-direction:column;z-index:30}
+#rd[data-t="light"]{--rbg:#fff;--rink:#1d242b}#rd[data-t="sepia"]{--rbg:#f1e8d3;--rink:#3b3226}#rd[data-t="dark"]{--rbg:#0e1317;--rink:#c9d1d8}
+#rd header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid color-mix(in srgb,var(--rink) 18%,transparent)}
+#rd header button,#rd header select{background:transparent;border-color:color-mix(in srgb,var(--rink) 28%,transparent);color:var(--rink);padding:4px 9px;font-size:13px}
+#rt{flex:1;min-width:120px;font:600 15px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 6px}
+#bar{height:3px;background:color-mix(in srgb,var(--rink) 14%,transparent)}#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#rc{flex:1;overflow:auto;padding:28px 0 calc(80px + env(safe-area-inset-bottom,0px))}
+.tx{max-width:var(--rw,680px);margin:0 auto;padding:0 22px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs,18px);line-height:1.75;font-family:var(--ff,var(--serif))}
+.pl{max-width:var(--rw,680px);margin:34px auto 10px;padding:0 22px;font-size:12px;opacity:.55}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div><h1>Okuma Odası</h1><p class="sub">Aktardığın dosyalar uygulamanın kendi kütüphane klasörüne kopyalanır ve buradan okunur.</p></div>
+  <div class="imp">
+    <label for="ic">Aktarılacak kategori</label>
+    <select id="ic"></select>
+    <button class="p" id="bf">Dosya seç (TXT, PDF)</button>
+    <button id="bd">Klasör seç</button>
+    <input type="file" id="fi" accept=".txt,.pdf,text/plain,application/pdf" multiple hidden>
+    <input type="file" id="di" webkitdirectory multiple hidden>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="addc"><input id="nc" placeholder="Yeni kategori" maxlength="40"><button id="ac">Ekle</button></div>
+  <p class="sub" id="stor"></p>
+</aside>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Başlık veya metin içinde ara">
+    <select id="so"><option value="recent">Son okunan</option><option value="added">Son eklenen</option><option value="name">Ada göre</option></select>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+</div>
+
+<div id="rd" hidden>
+  <header>
+    <button id="rx">Kapat</button><span id="rt"></span>
+    <select id="rp" title="Sayfa"></select>
+    <button id="fm">A−</button><button id="fp">A+</button>
+    <button id="ff">Yazı tipi</button><button id="rth">Tema</button><button id="rw">Genişlik</button>
+  </header>
+  <div id="bar"><i></i></div>
+  <div id="rc"></div>
+</div>
+<div id="drop" hidden>Dosyaları buraya bırak</div>
+<div id="md" hidden><div><p id="md-t"></p><input id="md-i"><span class="r"><button id="md-no">Vazgeç</button><button class="p" id="md-ok">Tamam</button></span></div></div>
+<div id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let docs=[],cats=[],cur='all',q='',sort='recent',openId=null,db=null,hits=null,lim=60;
+const st=Object.assign({fs:18,ff:'serif',rt:'auto',rw:680},(()=>{try{return JSON.parse(localStorage.getItem('oo-set'))||{}}catch(e){return{}}})());
+const saveSt=()=>{try{localStorage.setItem('oo-set',JSON.stringify(st))}catch(e){}};
+try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}
+
+/* Kalıcı depolama: IndexedDB */
+function idb(store,mode,fn){return new Promise(res=>{if(!db)return res();try{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res()}catch(e){res()}})}
+const put=d=>idb('docs','readwrite',s=>s.put(d));
+const del=id=>Promise.all([idb('docs','readwrite',s=>s.delete(id)),idb('content','readwrite',s=>s.delete(id))]);
+const putC=(id,p)=>idb('content','readwrite',s=>s.put(p,id));
+function contentHits(k){return new Promise(res=>{const out=new Set();if(!db)return res(out);k=k.toLocaleLowerCase('tr');try{const r=db.transaction('content').objectStore('content').openCursor();r.onsuccess=()=>{const c=r.result;if(!c)return res(out);if(c.value.some(p=>p.toLocaleLowerCase('tr').includes(k)))out.add(c.key);c.continue()};r.onerror=()=>res(out)}catch(e){res(out)}})}
+const kvSet=(k,v)=>idb('kv','readwrite',s=>s.put(v,k));
+function openDb(){return new Promise(res=>{try{const r=indexedDB.open('okuma-odasi',2);r.onupgradeneeded=()=>{const n=r.result.objectStoreNames;if(!n.contains('docs'))r.result.createObjectStore('docs',{keyPath:'id'});if(!n.contains('kv'))r.result.createObjectStore('kv');if(!n.contains('content'))r.result.createObjectStore('content')};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>t.hidden=true,ms)}
+function ask(title,{input=null,ok='Tamam'}={}){return new Promise(r=>{$('#md-t').textContent=title;const i=$('#md-i');i.hidden=input===null;i.value=input||'';$('#md-ok').textContent=ok;$('#md').hidden=false;if(input!==null)i.focus();
+ const done=v=>{$('#md').hidden=true;r(v)};
+ $('#md-ok').onclick=()=>done(input===null?true:(i.value.trim()||null));$('#md-no').onclick=()=>done(null);i.onkeydown=e=>{if(e.key==='Enter')$('#md-ok').click()}})}
+
+/* Dosya okuma */
+async function readTxt(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1254').decode(b)}}
+async function readPdf(f){
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const c=await (await pdf.getPage(n)).getTextContent();let t='',ly=null;
+    for(const it of c.items){if(!it.str)continue;const y=it.transform[5],h=it.height||10;
+      if(ly!==null&&Math.abs(y-ly)>0.5){if(Math.abs(y-ly)>h*1.9)t+='\n\n';else if(t.endsWith('-'))t=t.slice(0,-1);else t+=' '}
+      t+=it.str;ly=y}
+    pages.push(t.trim())}
+  if(!pages.some(p=>p))throw new Error('metin yok');return pages}
+
+async function importFiles(files,target){
+  files=[...files].filter(f=>/\.(txt|pdf)$/i.test(f.name));
+  if(!files.length)return toast('TXT veya PDF dosyası bulunamadı');
+  let ok=0,skip=0,bad=[],i=0;
+  for(const f of files){
+    toast(`Aktarılıyor ${++i}/${files.length}: ${f.name}`,0);
+    const fp=f.name+'|'+f.size;if(docs.some(d=>d.fp===fp)){skip++;continue}
+    try{
+      const pdf=/\.pdf$/i.test(f.name),pages=pdf?await readPdf(f):[await readTxt(f)];
+      let cat=target;if(target==='auto'){const p=(f.webkitRelativePath||'').split('/');cat=p.length>1?p[p.length-2]:'Genel'}
+      if(!cats.includes(cat)){cats.push(cat);await kvSet('cats',cats)}
+      const d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:f.name.replace(/\.(txt|pdf)$/i,''),cat,type:pdf?'PDF':'TXT',np:pages.length,fp,
+        words:pages.join(' ').split(/\s+/).filter(Boolean).length,added:Date.now(),last:0,prog:0,fav:false};
+      await putC(d.id,pages);docs.push(d);await put(d);ok++;render()
+    }catch(e){bad.push(f.name)}
+  }
+  toast(`${ok} aktarıldı`+(skip?`, ${skip} zaten vardı`:'')+(bad.length?`, okunamayan (taranmış PDF olabilir): ${bad.join(', ')}`:''),6000);render()
+}
+
+/* Arayüz */
+function visible(){
+  let l=docs.filter(d=>cur==='all'||(cur==='fav'?d.fav:d.cat===cur));
+  if(q){const k=q.toLocaleLowerCase('tr');l=l.filter(d=>d.title.toLocaleLowerCase('tr').includes(k)||(hits&&hits.has(d.id)))}
+  return l.sort((a,b)=>sort==='name'?a.title.localeCompare(b.title,'tr'):sort==='added'?b.added-a.added:(b.last||b.added)-(a.last||a.added))}
+function render(){
+  const cnt=c=>docs.filter(d=>d.cat===c).length;
+  const row=(k,label,n,tools)=>`<div class="cat ${cur===k?'on':''}"><button class="n" data-c="${esc(k)}"><b>${esc(label)}</b><span>${n}</span></button>${tools||''}</div>`;
+  $('#cats').innerHTML=row('all','Tümü',docs.length)+row('fav','Favoriler',docs.filter(d=>d.fav).length)+
+    cats.slice().sort((a,b)=>a.localeCompare(b,'tr')).map(c=>row(c,c,cnt(c),`<button class="i" data-ren="${esc(c)}" title="Yeniden adlandır">Ad</button><button class="i" data-delc="${esc(c)}" title="Kategoriyi sil">Sil</button>`)).join('');
+  const sel=$('#ic').value||'auto';
+  $('#ic').innerHTML='<option value="auto">Otomatik (klasör adı)</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#ic').value=[...$('#ic').options].some(o=>o.value===sel)?sel:'auto';
+  const all=visible(),l=all.slice(0,lim);
+  $('#list').innerHTML=l.length?l.map(d=>`<div class="card" data-id="${d.id}"><h3 data-open>${esc(d.title)}</h3>
+    <div class="meta"><span class="tag">${d.type}</span>${esc(d.cat)} · ${d.words.toLocaleString('tr')} sözcük${d.np>1?' · '+d.np+' sayfa':''}</div>
+    <div class="pr"><i style="width:${Math.round(d.prog*100)}%"></i></div>
+    <div class="meta">${d.prog>0.98?'Okundu':d.prog>0?'%'+Math.round(d.prog*100)+' okundu':'Başlanmadı'}</div>
+    <div class="acts"><button class="p" data-open>Oku</button><button data-fav>${d.fav?'★':'☆'}</button>
+    <select data-mv title="Kategoriyi değiştir">${cats.map(c=>`<option ${c===d.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <button data-rn>Ad</button><button data-rm>Sil</button></div></div>`).join(''):
+    `<div class="empty">${docs.length?'Bu görünümde belge yok.':'Henüz belge yok. Soldan TXT/PDF dosyası ya da bir klasör seç, veya dosyaları bu sayfaya sürükle.'}</div>`;
+  if(all.length>l.length)$('#list').insertAdjacentHTML('beforeend',`<button class="p more" id="more">Daha fazla göster (${all.length-l.length})</button>`);
+}
+$('#cats').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c!==undefined){cur=b.dataset.c;lim=60;return render()}
+  if(b.dataset.ren){const o=b.dataset.ren,n=await ask('Kategori adı',{input:o});if(!n||n===o)return;if(cats.includes(n))return toast('Bu kategori zaten var');
+    cats=cats.map(c=>c===o?n:c);for(const d of docs.filter(d=>d.cat===o)){d.cat=n;await put(d)}if(cur===o)cur=n;await kvSet('cats',cats);render()}
+  if(b.dataset.delc){const o=b.dataset.delc,n=cnt=docs.filter(d=>d.cat===o).length;
+    if(!await ask(`"${o}" silinsin mi?`+(n?` ${n} belge "Genel" kategorisine taşınır.`:''),{ok:'Sil'}))return;
+    if(n&&!cats.includes('Genel'))cats.push('Genel');
+    for(const d of docs.filter(d=>d.cat===o)){d.cat='Genel';await put(d)}
+    cats=cats.filter(c=>c!==o);if(cur===o)cur='all';await kvSet('cats',cats);render()}
+};
+$('#list').onclick=async e=>{
+  if(e.target.id==='more'){lim+=60;return render()}const c=e.target.closest('.card');if(!c)return;const d=docs.find(x=>x.id===c.dataset.id),b=e.target.closest('[data-open],[data-fav],[data-rn],[data-rm]');if(!b||!d)return;
+  if('open' in b.dataset)return openDoc(d.id);
+  if('fav' in b.dataset){d.fav=!d.fav;await put(d);render()}
+  if('rn' in b.dataset){const n=await ask('Belge adı',{input:d.title});if(n){d.title=n;await put(d);render()}}
+  if('rm' in b.dataset){if(await ask(`"${d.title}" kütüphaneden silinsin mi?`,{ok:'Sil'})){docs=docs.filter(x=>x!==d);await del(d.id);render()}}
+};
+$('#list').onchange=async e=>{if(!e.target.matches('[data-mv]'))return;const d=docs.find(x=>x.id===e.target.closest('.card').dataset.id);d.cat=e.target.value;await put(d);render()};
+$('#ac').onclick=async()=>{const n=$('#nc').value.trim();if(!n)return;if(cats.includes(n))return toast('Bu kategori zaten var');cats.push(n);$('#nc').value='';await kvSet('cats',cats);render()};
+$('#nc').onkeydown=e=>{if(e.key==='Enter')$('#ac').click()};
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(async()=>{q=e.target.value.trim();lim=60;hits=q?await contentHits(q):null;render()},250)};
+$('#so').onchange=e=>{sort=e.target.value;lim=60;render()};
+$('#bf').onclick=()=>$('#fi').click();$('#bd').onclick=()=>$('#di').click();
+$('#fi').onchange=e=>{importFiles(e.target.files,$('#ic').value);e.target.value=''};
+$('#di').onchange=e=>{importFiles(e.target.files,$('#ic').value);e.target.value=''};
+let dc=0;
+addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dc++;$('#drop').hidden=false}});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files,$('#ic').value)});
+
+/* Okuyucu */
+const THEMES=[['auto','Otomatik'],['light','Açık'],['sepia','Sepya'],['dark','Gece']],WIDTHS=[560,680,820,1000];
+function applyRd(){const r=$('#rd');r.dataset.t=st.rt;r.style.setProperty('--fs',st.fs+'px');r.style.setProperty('--ff',st.ff==='serif'?'var(--serif)':'var(--sans)');r.style.setProperty('--rw',st.rw+'px');
+  $('#ff').textContent=st.ff==='serif'?'Serif':'Sans';$('#rth').textContent=THEMES.find(t=>t[0]===st.rt)[1]}
+async function openDoc(id){
+  const d=docs.find(x=>x.id===id);const pages=(await idb('content','readonly',s=>s.get(id)))||[];openId=id;$('#rt').textContent=d.title;const rc=$('#rc');rc.innerHTML='';
+  pages.forEach((p,i)=>{const s=document.createElement('section');s.id='pg'+i;
+    if(pages.length>1){const h=document.createElement('div');h.className='pl';h.textContent='Sayfa '+(i+1);s.append(h)}
+    const t=document.createElement('div');t.className='tx';t.textContent=p||'(Bu sayfada metin yok)';s.append(t);rc.append(s)});
+  $('#rp').hidden=pages.length<2;$('#rp').innerHTML=pages.map((_,i)=>`<option value="${i}">Sayfa ${i+1}</option>`).join('');
+  applyRd();$('#rd').hidden=false;document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>{rc.scrollTop=d.prog*(rc.scrollHeight-rc.clientHeight);prog()})}
+function prog(){const rc=$('#rc'),m=rc.scrollHeight-rc.clientHeight,v=m>0?rc.scrollTop/m:1;$('#bar i').style.width=(v*100)+'%';return v}
+let sv;$('#rc').onscroll=()=>{const v=prog();clearTimeout(sv);sv=setTimeout(()=>{const d=docs.find(x=>x.id===openId);if(d){d.prog=v;d.last=Date.now();put(d)}},500)};
+function closeRd(){const d=docs.find(x=>x.id===openId);if(d){d.prog=prog();d.last=Date.now();put(d)}$('#rd').hidden=true;document.body.style.overflow='';openId=null;render()}
+$('#rx').onclick=closeRd;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rd').hidden&&$('#md').hidden)closeRd()});
+$('#rp').onchange=e=>$('#pg'+e.target.value).scrollIntoView();
+$('#fm').onclick=()=>{st.fs=Math.max(12,st.fs-1);saveSt();applyRd()};
+$('#fp').onclick=()=>{st.fs=Math.min(34,st.fs+1);saveSt();applyRd()};
+$('#ff').onclick=()=>{st.ff=st.ff==='serif'?'sans':'serif';saveSt();applyRd()};
+$('#rth').onclick=()=>{const i=THEMES.findIndex(t=>t[0]===st.rt);st.rt=THEMES[(i+1)%THEMES.length][0];saveSt();applyRd()};
+$('#rw').onclick=()=>{st.rw=WIDTHS[(WIDTHS.indexOf(st.rw)+1)%WIDTHS.length];saveSt();applyRd()};
+
+/* Başlat */
+(async()=>{
+  await openDb();
+  if(!db)toast('Tarayıcı depolaması kullanılamıyor: belgeler kalıcı olmayacak',8000);
+  else{docs=(await idb('docs','readonly',s=>s.getAll()))||[];cats=(await idb('kv','readonly',s=>s.get('cats')))||[];
+    for(const d of docs){if(!cats.includes(d.cat))cats.push(d.cat);if(d.pages){await putC(d.id,d.pages);d.np=d.pages.length;delete d.pages;await put(d)}}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+  render();
+  try{const e=await navigator.storage.estimate();$('#stor').textContent=`Uygulama içi kütüphane: ${docs.length} belge, ${(e.usage/1048576).toFixed(1)} MB`}catch(e){}
+})();
+</script>
+</body>
+</html>
