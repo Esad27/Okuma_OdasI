@@ -9,7 +9,6 @@ Okuma Odası, kişisel okuma ve dijital arşiv ihtiyaçlarımı karşılamak ama
 - Belge başlığında ve içeriğinde arama
 - Okuma ilerlemesini otomatik kaydetme
 - Özelleştirilebilir renk, tema, yazı tipi ve metin boyutu
-- Mobil uyumlu arayüz
 
 ## Kullanılan Teknolojiler
 
